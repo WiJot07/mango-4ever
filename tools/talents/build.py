@@ -246,6 +246,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--dbc", required=True,
                         help="folder with the stock Talent.dbc and Spell.dbc")
+    parser.add_argument("--talent", help="stock Talent.dbc to build from "
+                        "(default: the one in --dbc); use your backup once "
+                        "the built file is installed")
     parser.add_argument("--out", required=True, help="output folder")
     parser.add_argument("--spec", default=os.path.join(HERE, "data",
                                                        "rogue.json"))
@@ -262,9 +265,15 @@ def main():
         spell_ids.setdefault(change["talent"], []).append(change["id"])
 
     spell_dbc = Dbc.read(os.path.join(args.dbc, "Spell.dbc"))
-    talent_dbc = Dbc.read(os.path.join(args.dbc, "Talent.dbc"))
+    talent_dbc = Dbc.read(args.talent
+                          or os.path.join(args.dbc, "Talent.dbc"))
     if spell_dbc.field_count != 173 or talent_dbc.field_count != 21:
         raise SystemExit("these DBC files are not from a 1.12.1 client")
+    new_spells = {c["id"] for c in changes if c["new"]}
+    if any(spell in new_spells for row in talent_dbc.rows
+           for spell in row[4:13]):
+        raise SystemExit("this Talent.dbc already holds built talents; pass "
+                         "the stock file with --talent (see README)")
     build_spell_dbc(spell_dbc, changes)
     build_talent_dbc(talent_dbc, spec, spell_ids)
 

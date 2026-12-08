@@ -28,6 +28,11 @@ python -I tools/talents/build.py \
   --out storage/talents-build
 ```
 
+The build must start from the stock `Talent.dbc`. Once the built file is
+installed, the one in `--dbc` is no longer stock, so point `--talent` at your
+backup (for example `--talent storage/talents-backup/Talent.dbc`). The build
+stops with an error if the file it reads already holds built talents.
+
 It writes:
 
 - `client/patch-3.MPQ`: copy into the client's `Data` folder. Delete it to
