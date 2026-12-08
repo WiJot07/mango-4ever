@@ -33,8 +33,8 @@ ForeverTalentsBonuses = {
         ability = true,
     },
     ["Composure"] = {
-        status = "placeholder",
-        { label = "Poised energy cost reduction", unit = "", sign = 1, off = true, values = { 5, 10 } },
+        status = "full",
+        { label = "Poised energy cost reduction", unit = "", sign = 1, off = false, values = { 5, 10 } },
     },
     ["Coup de Grace"] = {
         status = "part",
