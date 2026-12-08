@@ -13,7 +13,7 @@ local TOP = 64
 local HEADER = 76
 local BOTTOM = 20
 local POINTS_PER_TIER = 5
-local SUMMARY_W = 240
+local SUMMARY_W = 290
 local LINE_H = 14
 
 local GOLD = { 1.0, 0.82, 0.0 }

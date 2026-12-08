@@ -127,7 +127,9 @@ def plan_spells(spec, texts):
     # Spells that are not talents (new abilities, triggered spells).
     for extra in spec.get("spells", []):
         changes.append({
-            "talent": extra["name"], "name": extra["name"],
+            # The key must differ from every talent's name: a spell filed
+            # under a talent's name would become one of its ranks.
+            "talent": extra["name"] + " (spell)", "name": extra["name"],
             "rank": extra.get("rank", ""),
             "description": extra.get("description", ""),
             "set": dict(extra.get("set", {})), "id": extra["new"],
@@ -200,6 +202,9 @@ def build_talent_dbc(talent_dbc, spec, spell_ids):
             raise SystemExit(f"{talent['name']}: two talents at {place}")
         places.add(place)
         ranks = spell_ids[talent["name"]]
+        if len(ranks) != len(talent["ranks"]):
+            raise SystemExit(f"{talent['name']}: {len(ranks)} spells found "
+                             f"for {len(talent['ranks'])} ranks")
         if len(ranks) > MAX_RANKS:
             raise SystemExit(f"{talent['name']}: too many ranks")
         row = [0] * TALENT_FIELDS
