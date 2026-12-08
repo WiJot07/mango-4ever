@@ -3,7 +3,7 @@
 
 local NUM_COLUMNS = 4
 local MIN_TIERS = 7
-local ICON = 36
+local ICON = 39
 local FRAME = 42
 local STEP_X = 64
 local STEP_Y = 62
@@ -324,6 +324,16 @@ local function Create()
     label:SetPoint("RIGHT", frame.unspent, "LEFT", -10, 0)
     label:SetText("Unspent Talents")
 
+    -- Reset uses the GM command, so it works only on a GM account.
+    local reset = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    reset:SetWidth(120)
+    reset:SetHeight(22)
+    reset:SetPoint("TOPLEFT", frame, "TOPLEFT", 20, -18)
+    reset:SetText("Reset Talents")
+    reset:SetScript("OnClick", function()
+        StaticPopup_Show("FOREVERTALENTS_RESET")
+    end)
+
     trees = {}
     for tab = 1, 3 do
         trees[tab] = MakeTree(tab)
@@ -350,6 +360,18 @@ local function Toggle()
         frame:Show()
     end
 end
+
+StaticPopupDialogs["FOREVERTALENTS_RESET"] = {
+    text = "Reset all your talents? (GM command)",
+    button1 = YES or "Yes",
+    button2 = NO or "No",
+    OnAccept = function()
+        SendChatMessage(".reset talents " .. UnitName("player"), "SAY")
+    end,
+    timeout = 0,
+    whileDead = 1,
+    hideOnEscape = 1,
+}
 
 -- The N key and the talent micro button both call ToggleTalentFrame.
 ToggleTalentFrame = Toggle
