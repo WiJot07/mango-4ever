@@ -1,6 +1,6 @@
 ---
 status: active
-pr: https://github.com/WiJot07/mango-4ever/pull/{N}
+pr: https://github.com/WiJot07/mango-4ever/pull/5
 merged: {YYYY-MM-DD}
 ---
 # Shank and the first placeholder talents
