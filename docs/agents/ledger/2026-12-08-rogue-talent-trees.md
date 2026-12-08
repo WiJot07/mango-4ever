@@ -1,7 +1,7 @@
 ---
 status: active
 pr: https://github.com/WiJot07/mango-4ever/pull/3
-merged: {YYYY-MM-DD}
+merged: 2026-12-08
 ---
 # Forever-style Rogue talent trees
 
