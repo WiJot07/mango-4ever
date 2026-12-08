@@ -13,6 +13,8 @@ local TOP = 64
 local HEADER = 76
 local BOTTOM = 20
 local POINTS_PER_TIER = 5
+local SUMMARY_W = 240
+local LINE_H = 14
 
 local GOLD = { 1.0, 0.82, 0.0 }
 local GREEN = { 0.1, 1.0, 0.1 }
@@ -226,6 +228,142 @@ local function UpdateTree(tab)
     end
 end
 
+-- Bonus column: sums what the learned ranks give, from Bonuses.lua.
+local function FormatValue(value, unit)
+    local text
+    if math.floor(value) == value then
+        text = string.format("%d", value)
+    else
+        text = string.format("%.1f", value)
+    end
+    if value > 0 then
+        text = "+" .. text
+    end
+    return text .. unit
+end
+
+local function SummaryLine(index)
+    local panel = frame.summary
+    local row = panel.rows[index]
+    if not row then
+        row = {}
+        row.label = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.label:SetJustifyH("LEFT")
+        row.label:SetWidth(SUMMARY_W - 70)
+        row.value = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        row.value:SetJustifyH("RIGHT")
+        row.value:SetWidth(56)
+        panel.rows[index] = row
+    end
+    local y = -10 - (index - 1) * LINE_H
+    row.label:ClearAllPoints()
+    row.label:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y)
+    row.value:ClearAllPoints()
+    row.value:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10, y)
+    row.label:Show()
+    row.value:Show()
+    return row
+end
+
+local function SortedKeys(map)
+    local keys = {}
+    for key in pairs(map) do
+        table.insert(keys, key)
+    end
+    table.sort(keys)
+    return keys
+end
+
+local function UpdateSummary()
+    local data = ForeverTalentsBonuses or {}
+    local active, inactive, abilities = {}, {}, {}
+    for tab = 1, (GetNumTalentTabs() or 0) do
+        for index = 1, (GetNumTalents(tab) or 0) do
+            local name, _, _, _, rank = GetTalentInfo(tab, index)
+            local entry = name and data[name]
+            if entry and rank and rank > 0 then
+                if entry.ability then
+                    local note = ""
+                    if entry.status == "placeholder" then
+                        note = " (not active yet)"
+                    elseif entry.status == "part" then
+                        note = " (partly)"
+                    end
+                    abilities[name .. note] = true
+                end
+                for _, line in ipairs(entry) do
+                    local value = line.values[rank]
+                    if value then
+                        local group = line.off and inactive or active
+                        local key = line.label .. "\001" .. line.unit
+                        group[key] = (group[key] or 0) + value * line.sign
+                    end
+                end
+            end
+        end
+    end
+
+    local count = 0
+    local function Heading(text)
+        count = count + 1
+        local row = SummaryLine(count)
+        row.label:SetText(text)
+        row.label:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
+        row.value:SetText("")
+    end
+    local function Lines(group, dim)
+        for _, key in ipairs(SortedKeys(group)) do
+            local _, _, label, unit = string.find(key, "^(.-)\001(.*)$")
+            count = count + 1
+            local row = SummaryLine(count)
+            row.label:SetText(label)
+            row.value:SetText(FormatValue(group[key], unit))
+            if dim then
+                row.label:SetTextColor(0.5, 0.5, 0.5)
+                row.value:SetTextColor(0.5, 0.5, 0.5)
+            else
+                row.label:SetTextColor(1, 1, 1)
+                row.value:SetTextColor(GREEN[1], GREEN[2], GREEN[3])
+            end
+        end
+    end
+
+    Heading("Talent bonuses")
+    if next(active) then
+        Lines(active, false)
+    else
+        count = count + 1
+        local row = SummaryLine(count)
+        row.label:SetText("None yet")
+        row.label:SetTextColor(0.6, 0.6, 0.6)
+        row.value:SetText("")
+    end
+    if next(abilities) then
+        count = count + 1
+        SummaryLine(count).label:SetText("")
+        SummaryLine(count).value:SetText("")
+        Heading("Abilities")
+        for _, name in ipairs(SortedKeys(abilities)) do
+            count = count + 1
+            local row = SummaryLine(count)
+            row.label:SetText(name)
+            row.label:SetTextColor(1, 1, 1)
+            row.value:SetText("")
+        end
+    end
+    if next(inactive) then
+        count = count + 1
+        SummaryLine(count).label:SetText("")
+        SummaryLine(count).value:SetText("")
+        Heading("Not active on this server yet")
+        Lines(inactive, true)
+    end
+    for i = count + 1, table.getn(frame.summary.rows) do
+        frame.summary.rows[i].label:Hide()
+        frame.summary.rows[i].value:Hide()
+    end
+end
+
 local function Update()
     if not frame or not frame:IsShown() then
         return
@@ -234,6 +372,7 @@ local function Update()
     for tab = 1, 3 do
         UpdateTree(tab)
     end
+    UpdateSummary()
 end
 
 local function CountTiers()
@@ -291,7 +430,7 @@ end
 local function Create()
     numTiers = CountTiers()
     frame = CreateFrame("Frame", "ForeverTalentsFrame", UIParent)
-    frame:SetWidth(24 + 3 * TREE_W + 2 * TREE_GAP)
+    frame:SetWidth(24 + 3 * TREE_W + 3 * TREE_GAP + SUMMARY_W)
     frame:SetHeight(TOP + HEADER + numTiers * STEP_Y + BOTTOM + 14)
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
     frame:SetFrameStrata("HIGH")
@@ -333,6 +472,16 @@ local function Create()
     reset:SetScript("OnClick", function()
         StaticPopup_Show("FOREVERTALENTS_RESET")
     end)
+
+    local panel = CreateFrame("Frame", nil, frame)
+    panel:SetWidth(SUMMARY_W)
+    panel:SetHeight(HEADER + numTiers * STEP_Y + BOTTOM)
+    panel:SetPoint("TOPLEFT", frame, "TOPLEFT", 12 + 3 * (TREE_W + TREE_GAP), -TOP)
+    local panelBg = panel:CreateTexture(nil, "BACKGROUND")
+    panelBg:SetAllPoints(panel)
+    panelBg:SetTexture(0, 0, 0, 0.5)
+    panel.rows = {}
+    frame.summary = panel
 
     trees = {}
     for tab = 1, 3 do
