@@ -145,7 +145,15 @@ def build_spell_dbc(spell_dbc, changes):
 def build_talent_dbc(talent_dbc, spec, spell_ids):
     class_tabs = set(spec["tabs"].values())
     stock_flags = {r[0]: r[19] for r in talent_dbc.rows if r[1] in class_tabs}
-    talent_dbc.rows = [r for r in talent_dbc.rows if r[1] not in class_tabs]
+    # Keep the stock row order: the client lists a tree's talents from its
+    # rows, so the class's rows go back where they were, grouped by tree.
+    first = next(i for i, r in enumerate(talent_dbc.rows)
+                 if r[1] in class_tabs)
+    others = [r for r in talent_dbc.rows if r[1] not in class_tabs]
+    insert_at = sum(1 for r in talent_dbc.rows[:first]
+                    if r[1] not in class_tabs)
+    talent_dbc.rows = others
+    class_rows = []
     by_name = {t["name"]: t for t in spec["talents"]}
     used = {r[0] for r in talent_dbc.rows}
     places = set()
@@ -179,8 +187,10 @@ def build_talent_dbc(talent_dbc, spec, spell_ids):
                                  f"rank {req_rank}")
             row[13] = required["talent_id"]
             row[16] = req_rank - 1
-        talent_dbc.rows.append(row)
-    talent_dbc.rows.sort(key=lambda r: r[0])
+        class_rows.append(row)
+    tab_order = list(spec["tabs"].values())
+    class_rows.sort(key=lambda r: (tab_order.index(r[1]), r[2], r[3]))
+    talent_dbc.rows[insert_at:insert_at] = class_rows
 
 
 def sql_value(value):
