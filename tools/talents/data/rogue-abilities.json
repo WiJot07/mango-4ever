@@ -262,6 +262,73 @@
     "effectImplicitTargetA3": 1,
     "effectItemType3": 268558336
    }
+  },
+  {
+   "new": 60037,
+   "clone": 14186,
+   "name": "Poised",
+   "rank": "Passive",
+   "description": "While at maximum Energy, and out of combat, reduce the Energy cost of your next ability by 10.",
+   "set": {
+    "attributes": 64,
+    "procFlags": 0,
+    "procChance": 0,
+    "stackAmount": 0,
+    "spellLevel": 18,
+    "baseLevel": 18,
+    "effect1": 6,
+    "effectApplyAuraName1": 4,
+    "effectBasePoints1": 0,
+    "effectDieSides1": 1,
+    "effectBaseDice1": 1,
+    "effectMiscValue1": 0,
+    "effectTriggerSpell1": 0,
+    "effectImplicitTargetA1": 1,
+    "effect2": 0,
+    "effect3": 0,
+    "spellIconId": 250,
+    "script_name": "spell_rogue_poised"
+   }
+  },
+  {
+   "new": 60038,
+   "clone": 14189,
+   "name": "Poised",
+   "rank": "",
+   "description": "Reduces the Energy cost of your next ability by 10.",
+   "set": {
+    "attributes": 0,
+    "stackAmount": 0,
+    "rangeIndex": 1,
+    "spellFamilyName": 8,
+    "spellFamilyFlags": 8589934592,
+    "durationIndex": 21,
+    "procCharges": 1,
+    "spellIconId": 250,
+    "effect1": 6,
+    "effectApplyAuraName1": 107,
+    "effectMiscValue1": 14,
+    "effectBasePoints1": -11,
+    "effectDieSides1": 1,
+    "effectBaseDice1": 1,
+    "effectImplicitTargetA1": 1,
+    "effectItemType1": 18446744073705355167,
+    "effect2": 0,
+    "effect3": 0,
+    "script_name": "spell_rogue_poised_buff"
+   }
+  },
+  {
+   "new": 60039,
+   "clone": 1789,
+   "name": "Poised",
+   "rank": "Passive",
+   "description": "",
+   "set": {
+    "effectTriggerSpell1": 60037,
+    "baseLevel": 18,
+    "spellLevel": 18
+   }
   }
  ],
  "sql": [
@@ -270,6 +337,8 @@
   "DELETE FROM `spell_chain` WHERE `spell_id` IN (60029, 60030);",
   "INSERT INTO `spell_chain` (`spell_id`, `prev_spell`, `first_spell`, `rank`, `req_spell`, `build_min`, `build_max`) VALUES\n  (60029, 0, 60029, 1, 0, 0, 5875),\n  (60030, 60029, 60029, 2, 0, 0, 5875);",
   "DELETE FROM `npc_trainer_template` WHERE `entry` = 26 AND `spell` IN (60033, 60034);",
-  "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60033, 0, 0, 0, 24, 0, 5875),\n  (26, 60034, 0, 0, 0, 44, 0, 5875);"
+  "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60033, 0, 0, 0, 24, 0, 5875),\n  (26, 60034, 0, 0, 0, 44, 0, 5875);",
+  "DELETE FROM `npc_trainer_template` WHERE `entry` = 26 AND `spell` = 60039;",
+  "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60039, 0, 0, 0, 18, 0, 5875);"
  ]
 }

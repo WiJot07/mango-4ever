@@ -101,7 +101,7 @@
        {"spell": 13872, "set": {"effectApplyAuraName1": 108, "effectBasePoints1": -61}}]},
     {"name": "Riposte", "tree": "Combat", "row": 3, "col": 2, "talent_id": 301, "status": "full",
      "req": ["Deflection", 3], "ranks": [{"spell": 14251}]},
-    {"name": "Composure", "tree": "Combat", "row": 3, "col": 4, "talent_id": 2004, "status": "placeholder",
+    {"name": "Composure", "tree": "Combat", "row": 3, "col": 4, "talent_id": 2004, "status": "full",
      "icon": 516, "ranks": [{"new": 60009}, {"new": 60010}]},
     {"name": "Improved Kick", "tree": "Combat", "row": 4, "col": 1, "talent_id": 206, "status": "full",
      "ranks": [{"spell": 13754}, {"spell": 13867}]},
