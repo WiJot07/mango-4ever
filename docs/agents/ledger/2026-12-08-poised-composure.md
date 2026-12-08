@@ -1,6 +1,6 @@
 ---
 status: active
-pr: https://github.com/WiJot07/mango-4ever/pull/{N}
+pr: https://github.com/WiJot07/mango-4ever/pull/7
 merged: {YYYY-MM-DD}
 ---
 # Poised and Composure (first C++ patch)
