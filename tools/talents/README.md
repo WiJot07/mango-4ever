@@ -57,4 +57,16 @@ It writes:
 
 `part` talents list what is missing in `missing`, and their tooltips say so
 in game. `placeholder` talents show in the tree but do nothing yet: they need
-new server code (most depend on Shank and Poised).
+new server code (Poised, Composure, Mutilate, Death Mark, Quick Getaway, Weapon
+Expertise; see the ledger and the handoff issue).
+
+## New abilities
+
+`data/rogue-abilities.json` (merged in through `include` in `rogue.json`) holds
+spells that are not talents: Shank (ids 60029 and 60030, learned from the Rogue
+trainer at levels 24 and 44), the small spell that gives Shank's energy (60031,
+60032), the trainer's learn spells (60033, 60034), and the spells that Boot
+Knife (60035) and Venom (60036) trigger. Its `sql` list adds the proc, spell
+chain and trainer rows. Shank uses family bit `0x20000000` and its energy spell
+`0x100000000`, so the Flash of Steel talent can change each one on its own.
+Characters that already exist can learn Shank with `.learn 60029` (and 60030).

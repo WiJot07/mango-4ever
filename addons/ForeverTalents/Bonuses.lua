@@ -19,9 +19,9 @@ ForeverTalentsBonuses = {
         { label = "Garrote duration", unit = " sec", sign = 1, off = false, values = { 9 } },
     },
     ["Boot Knife"] = {
-        status = "placeholder",
-        { label = "Shank: 2 combo points chance", unit = "%", sign = 1, off = true, values = { 20, 40, 60, 80, 100 } },
-        { label = "Shank: next finisher energy cost", unit = "", sign = -1, off = true, values = { 10, 10, 10, 10, 10 } },
+        status = "full",
+        { label = "Shank: 2 combo points chance", unit = "%", sign = 1, off = false, values = { 20, 40, 60, 80, 100 } },
+        { label = "Shank: next finisher energy cost", unit = "", sign = -1, off = false, values = { 10, 10, 10, 10, 10 } },
     },
     ["Camouflage"] = {
         status = "full",
@@ -79,9 +79,9 @@ ForeverTalentsBonuses = {
         { label = "Evasion cooldown", unit = "%", sign = -1, off = false, values = { 30, 60 } },
     },
     ["Flash of Steel"] = {
-        status = "placeholder",
-        { label = "Shank energy generated", unit = "", sign = 1, off = true, values = { 3, 6, 9, 12, 15 } },
-        { label = "Shank cooldown", unit = " sec", sign = -1, off = true, values = { 0.4, 0.8, 1.2, 1.6, 2 } },
+        status = "full",
+        { label = "Shank energy generated", unit = "", sign = 1, off = false, values = { 3, 6, 9, 12, 15 } },
+        { label = "Shank cooldown", unit = " sec", sign = -1, off = false, values = { 0.4, 0.8, 1.2, 1.6, 2 } },
     },
     ["Flawless Execution"] = {
         status = "full",
@@ -224,9 +224,9 @@ ForeverTalentsBonuses = {
         { label = "Combo point on dodge or resist", unit = "%", sign = 1, off = false, values = { 15, 30, 45 } },
     },
     ["Venom"] = {
-        status = "placeholder",
-        { label = "Shank: poison damage", unit = "%", sign = 1, off = true, values = { 30 } },
-        { label = "Shank: poison apply chance", unit = "%", sign = 1, off = true, values = { 20 } },
+        status = "full",
+        { label = "Shank: poison damage", unit = "%", sign = 1, off = false, values = { 30 } },
+        { label = "Shank: poison apply chance", unit = "%", sign = 1, off = false, values = { 20 } },
     },
     ["Vigor"] = {
         status = "full",
