@@ -1,0 +1,131 @@
+diff --git a/src/scripts/CMakeLists.txt b/src/scripts/CMakeLists.txt
+index a554fce..2758f04 100644
+--- a/src/scripts/CMakeLists.txt
++++ b/src/scripts/CMakeLists.txt
+@@ -230,6 +230,7 @@ set (SCRIPTS_SRCS
+     spells/spell_paladin.cpp
+     spells/spell_priest.cpp
+     spells/spell_rogue.cpp
++    spells/spell_rogue_forever.cpp
+     spells/spell_shaman.cpp
+     spells/spell_special.cpp
+     spells/spell_warlock.cpp
+diff --git a/src/scripts/ScriptLoader.cpp b/src/scripts/ScriptLoader.cpp
+index 427efaf..a227f9f 100644
+--- a/src/scripts/ScriptLoader.cpp
++++ b/src/scripts/ScriptLoader.cpp
+@@ -240,6 +240,7 @@ void AddSC_mage_spell_scripts();
+ void AddSC_paladin_spell_scripts();
+ void AddSC_priest_spell_scripts();
+ void AddSC_rogue_spell_scripts();
++void AddSC_rogue_forever_spell_scripts();
+ void AddSC_shaman_spell_scripts();
+ void AddSC_special_spell_scripts();
+ void AddSC_warlock_spell_scripts();
+@@ -480,6 +481,7 @@ void AddScripts()
+     AddSC_paladin_spell_scripts();
+     AddSC_priest_spell_scripts();
+     AddSC_rogue_spell_scripts();
++    AddSC_rogue_forever_spell_scripts();
+     AddSC_shaman_spell_scripts();
+     AddSC_special_spell_scripts();
+     AddSC_warlock_spell_scripts();
+diff --git a/src/scripts/spells/spell_rogue_forever.cpp b/src/scripts/spells/spell_rogue_forever.cpp
+new file mode 100644
+index 0000000..996d5c0
+--- /dev/null
++++ b/src/scripts/spells/spell_rogue_forever.cpp
+@@ -0,0 +1,93 @@
++/*
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ */
++
++// Forever-style Rogue spell scripts for the mango-4ever sandbox.
++
++#include "scriptPCH.h"
++
++enum RogueForeverSpells
++{
++    SPELL_ROGUE_POISED_BUFF = 60038,
++    SPELL_ROGUE_COMPOSURE_RANK_1 = 60009,
++    SPELL_ROGUE_COMPOSURE_RANK_2 = 60010,
++};
++
++// 60037 - Poised (passive): while at maximum energy and out of combat, the owner holds the Poised buff (60038).
++// Aura 4 (dummy) never ticks by itself, so the script starts a 1 second timer.
++struct RoguePoisedScript : public AuraScript
++{
++    void OnBeforeApply(Aura* aura, bool apply) final
++    {
++        if (apply && aura->GetEffIndex() == EFFECT_INDEX_0)
++            aura->SetPeriodicTimer(1 * IN_MILLISECONDS);
++    }
++
++    void OnPeriodicDummy(Aura* aura) final
++    {
++        Unit* pOwner = aura->GetTarget();
++        if (!pOwner)
++            return;
++
++        bool const ready = pOwner->IsAlive() && !pOwner->IsInCombat() &&
++                           pOwner->GetPower(POWER_ENERGY) >= pOwner->GetMaxPower(POWER_ENERGY);
++        bool const hasBuff = pOwner->HasAura(SPELL_ROGUE_POISED_BUFF);
++
++        if (ready && !hasBuff)
++            pOwner->CastSpell(pOwner, SPELL_ROGUE_POISED_BUFF, true);
++        else if (!ready && hasBuff)
++            pOwner->RemoveAurasDueToSpell(SPELL_ROGUE_POISED_BUFF);
++    }
++};
++
++AuraScript* GetScript_RoguePoised(SpellEntry const*)
++{
++    return new RoguePoisedScript();
++}
++
++// 60038 - Poised (buff): one charge, -10 energy cost on the next ability. Composure adds to the reduction.
++struct RoguePoisedBuffScript : public AuraScript
++{
++    int32 OnAuraValueCalculate(Aura* /*aura*/, Unit* caster, Unit* /*target*/, SpellEntry const* /*spellProto*/, SpellEffectIndex effIdx, Item* /*castItem*/, int32 value) final
++    {
++        if (effIdx != EFFECT_INDEX_0)
++            return value;
++
++        if (Player* pPlayer = caster ? caster->ToPlayer() : nullptr)
++        {
++            if (pPlayer->HasSpell(SPELL_ROGUE_COMPOSURE_RANK_2))
++                return value - 10;
++            if (pPlayer->HasSpell(SPELL_ROGUE_COMPOSURE_RANK_1))
++                return value - 5;
++        }
++        return value;
++    }
++};
++
++AuraScript* GetScript_RoguePoisedBuff(SpellEntry const*)
++{
++    return new RoguePoisedBuffScript();
++}
++
++void AddSC_rogue_forever_spell_scripts()
++{
++    Script* newscript;
++
++    newscript = new Script;
++    newscript->Name = "spell_rogue_poised";
++    newscript->GetAuraScript = &GetScript_RoguePoised;
++    newscript->RegisterSelf();
++
++    newscript = new Script;
++    newscript->Name = "spell_rogue_poised_buff";
++    newscript->GetAuraScript = &GetScript_RoguePoisedBuff;
++    newscript->RegisterSelf();
++}
