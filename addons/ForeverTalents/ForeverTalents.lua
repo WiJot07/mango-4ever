@@ -85,8 +85,11 @@ local function MakeButton(tree)
     b.rank = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     b.rank:SetPoint("CENTER", b.rankBg, "CENTER", 0, 0)
 
-    b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
-    b:GetHighlightTexture():SetBlendMode("ADD")
+    -- The HIGHLIGHT layer shows only while the mouse is over the button.
+    local glow = b:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints(b.icon)
+    glow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+    glow:SetBlendMode("ADD")
 
     b:SetScript("OnClick", function()
         LearnTalent(this.tab, this.index)
