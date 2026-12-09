@@ -393,6 +393,8 @@
   "DELETE FROM `npc_trainer_template` WHERE `entry` = 26 AND `spell` = 60039;",
   "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60039, 0, 0, 0, 18, 0, 5875);",
   "-- Sap: the script (Quick Getaway) keeps the one-target rule, so the core's single-target flag (0x100) is cleared.",
-  "UPDATE `spell_template` SET `customFlags` = `customFlags` & ~256, `script_name` = 'spell_rogue_sap' WHERE `entry` IN (6770, 2070, 11297);"
+  "UPDATE `spell_template` SET `customFlags` = `customFlags` & ~256, `script_name` = 'spell_rogue_sap' WHERE `entry` IN (6770, 2070, 11297);",
+  "-- Sap does not break Stealth (Forever baseline): set SPELL_ATTR_EX_NOT_BREAK_STEALTH (attributesEx 0x20).",
+  "UPDATE `spell_template` SET `attributesEx` = `attributesEx` | 32 WHERE `entry` IN (6770, 2070, 11297);"
  ]
 }
