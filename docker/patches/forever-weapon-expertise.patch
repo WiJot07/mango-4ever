@@ -1,0 +1,38 @@
+diff --git a/src/game/Objects/SpellCaster.cpp b/src/game/Objects/SpellCaster.cpp
+index 9ce3685..60c6ac8 100644
+--- a/src/game/Objects/SpellCaster.cpp
++++ b/src/game/Objects/SpellCaster.cpp
+@@ -467,6 +467,17 @@ void SpellCaster::RollMeleeOutcomeAgainst(MeleeHitOutcome& outHitOutcome, uint32
+     int32 blockChance = int32(pVictim->GetUnitBlockChance() * 100);
+     int32 parryChance = int32(pVictim->GetUnitParryChance() * 100);
+ 
++    // Forever: the Weapon Expertise talent (60012 rank 1, 60013 rank 2) lowers the victim's dodge and parry chance,
++    // in hundredths of a percent.
++    int32 expertiseBonus = 0;
++    if (Unit const* pAttacker = ToUnit())
++    {
++        if (pAttacker->HasAura(60013))
++            expertiseBonus = 200;
++        else if (pAttacker->HasAura(60012))
++            expertiseBonus = 100;
++    }
++
+     //DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "RollMeleeOutcomeAgainst: skill bonus of %d for attacker", skillBonus);
+     //DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "RollMeleeOutcomeAgainst: rolled %d, miss %d, dodge %d, parry %d, block %d, crit %d", roll, missChance, dodgeChance, parryChance, blockChance, critChance);
+ 
+@@ -586,6 +597,7 @@ void SpellCaster::RollMeleeOutcomeAgainst(MeleeHitOutcome& outHitOutcome, uint32
+     if (canDodge)
+     {
+         dodgeChance -= dodgeSkillBonus;
++        dodgeChance -= expertiseBonus;
+ 
+         // Low level reduction
+         if (!pVictim->IsPlayer() && pVictim->GetLevel() < 10)
+@@ -607,6 +619,7 @@ void SpellCaster::RollMeleeOutcomeAgainst(MeleeHitOutcome& outHitOutcome, uint32
+     if (canParry && (parryChance > 0))
+     {
+         parryChance -= parrySkillBonus;
++        parryChance -= expertiseBonus;
+ 
+         // Low level reduction
+         if (!pVictim->IsPlayer() && pVictim->GetLevel() < 10)
