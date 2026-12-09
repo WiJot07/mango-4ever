@@ -217,7 +217,7 @@ index 0000000..996d5c0
 +{
 +    bool IsPoisoned(Unit const* pTarget)
 +    {
-+        for (SpellAuraHolderMap::const_iterator itr = pTarget->GetSpellAuraHolderMap().begin();
++        for (auto itr = pTarget->GetSpellAuraHolderMap().begin();
 +             itr != pTarget->GetSpellAuraHolderMap().end(); ++itr)
 +        {
 +            if (itr->second->GetSpellProto()->Dispel == DISPEL_POISON)
