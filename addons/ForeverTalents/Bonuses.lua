@@ -161,7 +161,7 @@ ForeverTalentsBonuses = {
         { label = "Stealth level bonus", unit = "", sign = 1, off = false, values = { 1, 2, 3 } },
     },
     ["Mutilate"] = {
-        status = "placeholder",
+        status = "full",
         ability = true,
     },
     ["Opportunity"] = {
