@@ -47,7 +47,7 @@ It writes:
 
 1. Back up `Talent.dbc` and the `spell_template` rows the SQL touches.
 2. Copy the three files into place.
-3. Restart the stack (`docker compose restart database realmd mangosd`; realmd must restart with the database or logins fail at character select): the
+3. Restart the stack (`docker compose restart database realmd mangosd`; realmd must restart too, but only after the database reports healthy, or logins fail at character select): the
    database service runs the SQL on start, and the world server reads
    `Talent.dbc` and the spells on start.
 4. Reset every Rogue's talents (`.reset talents` on the character, as a GM),
