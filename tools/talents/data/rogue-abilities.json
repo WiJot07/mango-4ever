@@ -381,6 +381,46 @@
     "effect2": 0,
     "effect3": 0
    }
+  },
+  {
+   "new": 60042,
+   "clone": 1752,
+   "name": "Mutilate",
+   "rank": "Off-hand",
+   "description": "The off-hand strike of Mutilate.",
+   "set": {
+    "spellFamilyFlags": 17179869184,
+    "equippedItemSubClassMask": 32768,
+    "attributesEx3": 16778240,
+    "manaCost": 0,
+    "script_name": "spell_rogue_mutilate_oh",
+    "effect1": 17,
+    "effectBasePoints1": 43,
+    "effectDieSides1": 1,
+    "effectBaseDice1": 1,
+    "effectImplicitTargetA1": 6,
+    "effectImplicitTargetB1": 0,
+    "effectApplyAuraName1": 0,
+    "effectMiscValue1": 0,
+    "effectTriggerSpell1": 0,
+    "effectPointsPerComboPoint1": 0.0,
+    "effect2": 2,
+    "effectBasePoints2": 0,
+    "effectDieSides2": 1,
+    "effectBaseDice2": 1,
+    "effectImplicitTargetA2": 6,
+    "effectImplicitTargetB2": 0,
+    "effectApplyAuraName2": 0,
+    "effectMiscValue2": 0,
+    "effectTriggerSpell2": 0,
+    "effectPointsPerComboPoint2": 0.0,
+    "effect3": 0,
+    "effectBasePoints3": 0,
+    "effectImplicitTargetA3": 0,
+    "effectImplicitTargetB3": 0,
+    "effectTriggerSpell3": 0,
+    "effectPointsPerComboPoint3": 0.0
+   }
   }
  ],
  "sql": [
@@ -395,6 +435,8 @@
   "-- Sap: the script (Quick Getaway) keeps the one-target rule, so the core's single-target flag (0x100) is cleared.",
   "UPDATE `spell_template` SET `customFlags` = `customFlags` & ~256, `script_name` = 'spell_rogue_sap' WHERE `entry` IN (6770, 2070, 11297);",
   "-- Sap does not break Stealth (Forever baseline): set SPELL_ATTR_EX_ALLOW_WHILE_STEALTHED (attributesEx 0x20).",
-  "UPDATE `spell_template` SET `attributesEx` = `attributesEx` | 32 WHERE `entry` IN (6770, 2070, 11297);"
+  "UPDATE `spell_template` SET `attributesEx` = `attributesEx` | 32 WHERE `entry` IN (6770, 2070, 11297);",
+  "-- Mutilate (family bit 34, 0x400000000): Remorseless Attacks' crit buffs also apply to it.",
+  "UPDATE `spell_template` SET `effectItemType1` = 17246978566 WHERE `entry` IN (14143, 14149);"
  ]
 }

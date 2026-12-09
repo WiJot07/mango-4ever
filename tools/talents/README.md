@@ -57,8 +57,7 @@ It writes:
 
 `part` talents list what is missing in `missing`, and their tooltips say so
 in game. `placeholder` talents show in the tree but do nothing yet: they need
-new server code (Poised, Composure, Mutilate, Death Mark, Quick Getaway, Weapon
-Expertise; see the ledger and the handoff issue).
+new server code (only Death Mark is left; see the ledger and the handoff issue).
 
 ## New abilities
 
@@ -70,3 +69,8 @@ Knife (60035) and Venom (60036) trigger. Its `sql` list adds the proc, spell
 chain and trainer rows. Shank uses family bit `0x20000000` and its energy spell
 `0x100000000`, so the Flash of Steel talent can change each one on its own.
 Characters that already exist can learn Shank with `.learn 60029` (and 60030).
+
+Mutilate (talent spell 60008, family bit 34 = `0x400000000`) is a castable talent spell. Its main-hand strike triggers
+the off-hand strike 60042. Both rows are `100%` weapon damage plus 44 (effect 17), effect 2 is a damage slot the
+`spell_rogue_mutilate` script fills with the Poisoned bonus, and the script also awards 2 Combo Points and requires two
+daggers. Lethality, Puncturing Wounds, Opportunity, Cold Blood and the Remorseless Attacks buffs include bit 34.

@@ -35,7 +35,7 @@ new file mode 100644
 index 0000000..996d5c0
 --- /dev/null
 +++ b/src/scripts/spells/spell_rogue_forever.cpp
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,288 @@
 +/*
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License as published by
@@ -67,6 +67,12 @@ index 0000000..996d5c0
 +    SPELL_ROGUE_SAP_RANK_1 = 6770,
 +    SPELL_ROGUE_SAP_RANK_2 = 2070,
 +    SPELL_ROGUE_SAP_RANK_3 = 11297,
++};
++
++enum RogueMutilateData
++{
++    MUTILATE_FLAT_DAMAGE = 44,
++    MUTILATE_COMBO_POINTS = 2,
 +};
 +
 +// 60037 - Poised (passive): while at maximum energy and out of combat, the owner holds the Poised buff (60038).
@@ -203,6 +209,92 @@ index 0000000..996d5c0
 +    return new RogueSapScript();
 +}
 +
++// 60008 - Mutilate (main hand) and 60042 - Mutilate (off-hand hit, triggered by 60008).
++// The spell rows give each hit 100% weapon damage plus 44. Effect 2 of both rows is a physical SCHOOL_DAMAGE effect that
++// this script uses to add the Poisoned bonus: +50% of that hit (weapon swing plus the flat 44) against a Poisoned target.
++// The bonus swing is rolled separately from the weapon swing, so its size is an average of the real hit, not an exact 50%.
++namespace
++{
++    bool IsPoisoned(Unit const* pTarget)
++    {
++        for (SpellAuraHolderMap::const_iterator itr = pTarget->GetSpellAuraHolderMap().begin();
++             itr != pTarget->GetSpellAuraHolderMap().end(); ++itr)
++        {
++            if (itr->second->GetSpellProto()->Dispel == DISPEL_POISON)
++                return true;
++        }
++        return false;
++    }
++}
++
++struct RogueMutilateScript : public SpellScript
++{
++    explicit RogueMutilateScript(bool offHand) : m_offHand(offHand) {}
++
++    // Both weapons must be daggers.
++    SpellCastResult OnCheckCast(Spell* spell, bool /*strict*/) const final
++    {
++        if (m_offHand)
++            return SPELL_CAST_OK;
++
++        Player* pPlayer = spell->m_caster ? spell->m_caster->ToPlayer() : nullptr;
++        if (!pPlayer)
++            return SPELL_CAST_OK;
++
++        Item* pMainHand = pPlayer->GetWeaponForAttack(BASE_ATTACK, true, true);
++        Item* pOffHand = pPlayer->GetWeaponForAttack(OFF_ATTACK, true, true);
++        if (!pMainHand || !pOffHand ||
++            pMainHand->GetProto()->SubClass != ITEM_SUBCLASS_WEAPON_DAGGER ||
++            pOffHand->GetProto()->SubClass != ITEM_SUBCLASS_WEAPON_DAGGER)
++            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
++
++        return SPELL_CAST_OK;
++    }
++
++    bool OnEffectExecute(Spell* spell, SpellEffectIndex effIdx) const final
++    {
++        if (effIdx != EFFECT_INDEX_1)
++            return true;
++
++        spell->damage = 0.0f;
++
++        Unit* pCaster = spell->m_caster ? spell->m_caster->ToUnit() : nullptr;
++        Unit* pTarget = spell->GetUnitTarget();
++        if (!pCaster || !pTarget || !IsPoisoned(pTarget))
++            return true;
++
++        // The core halves the off-hand swing and the flat bonus alike (UNIT_MOD_DAMAGE_OFFHAND TOTAL_PCT).
++        float const flat = m_offHand ? MUTILATE_FLAT_DAMAGE * 0.5f : float(MUTILATE_FLAT_DAMAGE);
++        float const swing = pCaster->CalculateDamage(m_offHand ? OFF_ATTACK : BASE_ATTACK, false);
++        spell->damage = 0.5f * (swing + flat);
++        return true;
++    }
++
++    // Awards the Combo Points once, on the main-hand hit.
++    void OnHit(Spell* spell, SpellMissInfo missInfo) const final
++    {
++        if (m_offHand || missInfo != SPELL_MISS_NONE)
++            return;
++
++        Player* pPlayer = spell->m_caster ? spell->m_caster->ToPlayer() : nullptr;
++        Unit* pTarget = spell->GetUnitTarget();
++        if (pPlayer && pTarget)
++            pPlayer->AddComboPoints(pTarget, MUTILATE_COMBO_POINTS);
++    }
++
++    bool const m_offHand;
++};
++
++SpellScript* GetScript_RogueMutilate(SpellEntry const*)
++{
++    return new RogueMutilateScript(false);
++}
++
++SpellScript* GetScript_RogueMutilateOffHand(SpellEntry const*)
++{
++    return new RogueMutilateScript(true);
++}
++
 +void AddSC_rogue_forever_spell_scripts()
 +{
 +    Script* newscript;
@@ -220,5 +312,15 @@ index 0000000..996d5c0
 +    newscript = new Script;
 +    newscript->Name = "spell_rogue_sap";
 +    newscript->GetSpellScript = &GetScript_RogueSap;
++    newscript->RegisterSelf();
++
++    newscript = new Script;
++    newscript->Name = "spell_rogue_mutilate";
++    newscript->GetSpellScript = &GetScript_RogueMutilate;
++    newscript->RegisterSelf();
++
++    newscript = new Script;
++    newscript->Name = "spell_rogue_mutilate_oh";
++    newscript->GetSpellScript = &GetScript_RogueMutilateOffHand;
 +    newscript->RegisterSelf();
 +}
