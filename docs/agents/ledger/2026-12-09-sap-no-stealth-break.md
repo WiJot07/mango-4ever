@@ -1,6 +1,6 @@
 ---
 status: active
-pr: pending
+pr: https://github.com/WiJot07/mango-4ever/pull/9
 merged: {YYYY-MM-DD}
 ---
 # Sap no longer breaks Stealth
@@ -14,7 +14,7 @@ Sap (ranks 6770, 2070, 11297) gets `attributesEx |= 0x20` (`SPELL_ATTR_EX_NOT_BR
 
 Forever baseline: "Sap: Using this ability no longer breaks Stealth."
 ([Warcraft Tavern, Rogue and Warlock deep dive](https://www.warcrafttavern.com/forever/news/poison-pets-rogue-warlock-deep-dive-for-wow-forever/)).
-Secondary source; Will also saw it on the live Forever client. The flag value is checked against the core source before install.
+Secondary source; Will also saw it on the live Forever client. Flag value checked in the core source (SpellDefines.h:875). Will confirmed it works in game.
 
 ## Open
 
