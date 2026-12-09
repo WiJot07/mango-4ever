@@ -190,9 +190,9 @@ ForeverTalentsBonuses = {
         { label = "Backstab extra combo point chance", unit = "%", sign = 1, off = true, values = { 15, 30, 45 } },
     },
     ["Quick Getaway"] = {
-        status = "placeholder",
-        { label = "Max Sapped targets", unit = "", sign = 1, off = true, values = { 1, 1 } },
-        { label = "Speed after Sap", unit = "%", sign = 1, off = true, values = { 15, 30 } },
+        status = "full",
+        { label = "Max Sapped targets", unit = "", sign = 1, off = false, values = { 1, 1 } },
+        { label = "Speed after Sap", unit = "%", sign = 1, off = false, values = { 15, 30 } },
     },
     ["Relentless Strikes"] = {
         status = "full",
@@ -238,7 +238,7 @@ ForeverTalentsBonuses = {
         { label = "Poison dispel resistance", unit = "%", sign = 1, off = false, values = { 8, 16, 24, 32, 40 } },
     },
     ["Weapon Expertise"] = {
-        status = "placeholder",
-        { label = "Chance to be dodged or parried", unit = "%", sign = -1, off = true, values = { 1, 2 } },
+        status = "full",
+        { label = "Chance to be dodged or parried", unit = "%", sign = -1, off = false, values = { 1, 2 } },
     },
 }

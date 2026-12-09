@@ -35,7 +35,7 @@ new file mode 100644
 index 0000000..996d5c0
 --- /dev/null
 +++ b/src/scripts/spells/spell_rogue_forever.cpp
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,186 @@
 +/*
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License as published by
@@ -51,12 +51,22 @@ index 0000000..996d5c0
 +// Forever-style Rogue spell scripts for the mango-4ever sandbox.
 +
 +#include "scriptPCH.h"
++#include <map>
++#include <mutex>
++#include <vector>
 +
 +enum RogueForeverSpells
 +{
 +    SPELL_ROGUE_POISED_BUFF = 60038,
 +    SPELL_ROGUE_COMPOSURE_RANK_1 = 60009,
 +    SPELL_ROGUE_COMPOSURE_RANK_2 = 60010,
++    SPELL_ROGUE_QUICK_GETAWAY_RANK_1 = 60021,
++    SPELL_ROGUE_QUICK_GETAWAY_RANK_2 = 60022,
++    SPELL_ROGUE_QUICK_GETAWAY_SPEED_1 = 60040,
++    SPELL_ROGUE_QUICK_GETAWAY_SPEED_2 = 60041,
++    SPELL_ROGUE_SAP_RANK_1 = 6770,
++    SPELL_ROGUE_SAP_RANK_2 = 2070,
++    SPELL_ROGUE_SAP_RANK_3 = 11297,
 +};
 +
 +// 60037 - Poised (passive): while at maximum energy and out of combat, the owner holds the Poised buff (60038).
@@ -115,6 +125,84 @@ index 0000000..996d5c0
 +    return new RoguePoisedBuffScript();
 +}
 +
++// 6770, 2070, 11297 - Sap: a rogue may keep one target Sapped, or two with Quick Getaway. The core's single-target flag
++// is cleared on these spells, so this script enforces the limit and removes the oldest Sap when a new target is Sapped.
++// Quick Getaway also gives a short speed boost after a Sap lands.
++namespace
++{
++    std::mutex g_sapMutex;
++    std::map<ObjectGuid, std::vector<ObjectGuid>> g_sapTargets;
++
++    bool IsSapped(Unit const* pUnit)
++    {
++        return pUnit->HasAura(SPELL_ROGUE_SAP_RANK_1) || pUnit->HasAura(SPELL_ROGUE_SAP_RANK_2) ||
++               pUnit->HasAura(SPELL_ROGUE_SAP_RANK_3);
++    }
++}
++
++struct RogueSapScript : public SpellScript
++{
++    void OnHit(Spell* spell, SpellMissInfo missInfo) const final
++    {
++        if (missInfo != SPELL_MISS_NONE)
++            return;
++
++        Unit* pCaster = spell->m_caster ? spell->m_caster->ToUnit() : nullptr;
++        Unit* pTarget = spell->GetUnitTarget();
++        if (!pCaster || !pTarget)
++            return;
++
++        Player* pPlayer = pCaster->ToPlayer();
++        bool const hasRank2 = pPlayer && pPlayer->HasSpell(SPELL_ROGUE_QUICK_GETAWAY_RANK_2);
++        bool const hasRank1 = pPlayer && pPlayer->HasSpell(SPELL_ROGUE_QUICK_GETAWAY_RANK_1);
++        size_t const maxTargets = (hasRank1 || hasRank2) ? 2 : 1;
++
++        ObjectGuid const casterGuid = pCaster->GetObjectGuid();
++        std::vector<ObjectGuid> toRemove;
++        {
++            std::lock_guard<std::mutex> guard(g_sapMutex);
++            std::vector<ObjectGuid>& targets = g_sapTargets[casterGuid];
++
++            // Forget targets that are gone or no longer Sapped. A new Sap on the same target replaces its old one.
++            for (std::vector<ObjectGuid>::iterator itr = targets.begin(); itr != targets.end();)
++            {
++                Unit* pOld = pCaster->GetMap()->GetUnit(*itr);
++                if (*itr == pTarget->GetObjectGuid() || !pOld || !IsSapped(pOld))
++                    itr = targets.erase(itr);
++                else
++                    ++itr;
++            }
++
++            while (targets.size() >= maxTargets)
++            {
++                toRemove.push_back(targets.front());
++                targets.erase(targets.begin());
++            }
++            targets.push_back(pTarget->GetObjectGuid());
++        }
++
++        for (ObjectGuid const& guid : toRemove)
++        {
++            if (Unit* pOld = pCaster->GetMap()->GetUnit(guid))
++            {
++                pOld->RemoveAurasByCasterSpell(SPELL_ROGUE_SAP_RANK_1, casterGuid);
++                pOld->RemoveAurasByCasterSpell(SPELL_ROGUE_SAP_RANK_2, casterGuid);
++                pOld->RemoveAurasByCasterSpell(SPELL_ROGUE_SAP_RANK_3, casterGuid);
++            }
++        }
++
++        if (hasRank2)
++            pCaster->CastSpell(pCaster, SPELL_ROGUE_QUICK_GETAWAY_SPEED_2, true);
++        else if (hasRank1)
++            pCaster->CastSpell(pCaster, SPELL_ROGUE_QUICK_GETAWAY_SPEED_1, true);
++    }
++};
++
++SpellScript* GetScript_RogueSap(SpellEntry const*)
++{
++    return new RogueSapScript();
++}
++
 +void AddSC_rogue_forever_spell_scripts()
 +{
 +    Script* newscript;
@@ -127,5 +215,10 @@ index 0000000..996d5c0
 +    newscript = new Script;
 +    newscript->Name = "spell_rogue_poised_buff";
 +    newscript->GetAuraScript = &GetScript_RoguePoisedBuff;
++    newscript->RegisterSelf();
++
++    newscript = new Script;
++    newscript->Name = "spell_rogue_sap";
++    newscript->GetSpellScript = &GetScript_RogueSap;
 +    newscript->RegisterSelf();
 +}

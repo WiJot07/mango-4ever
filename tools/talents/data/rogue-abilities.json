@@ -329,6 +329,58 @@
     "baseLevel": 18,
     "spellLevel": 18
    }
+  },
+  {
+   "new": 60040,
+   "clone": 14189,
+   "name": "Quick Getaway",
+   "rank": "",
+   "description": "Increases your movement speed by 15%.",
+   "set": {
+    "attributes": 0,
+    "stackAmount": 0,
+    "rangeIndex": 1,
+    "spellFamilyName": 0,
+    "spellFamilyFlags": 0,
+    "durationIndex": 27,
+    "procCharges": 0,
+    "spellIconId": 516,
+    "effect1": 6,
+    "effectApplyAuraName1": 31,
+    "effectMiscValue1": 0,
+    "effectBasePoints1": 14,
+    "effectDieSides1": 1,
+    "effectBaseDice1": 1,
+    "effectImplicitTargetA1": 1,
+    "effect2": 0,
+    "effect3": 0
+   }
+  },
+  {
+   "new": 60041,
+   "clone": 14189,
+   "name": "Quick Getaway",
+   "rank": "",
+   "description": "Increases your movement speed by 30%.",
+   "set": {
+    "attributes": 0,
+    "stackAmount": 0,
+    "rangeIndex": 1,
+    "spellFamilyName": 0,
+    "spellFamilyFlags": 0,
+    "durationIndex": 27,
+    "procCharges": 0,
+    "spellIconId": 516,
+    "effect1": 6,
+    "effectApplyAuraName1": 31,
+    "effectMiscValue1": 0,
+    "effectBasePoints1": 29,
+    "effectDieSides1": 1,
+    "effectBaseDice1": 1,
+    "effectImplicitTargetA1": 1,
+    "effect2": 0,
+    "effect3": 0
+   }
   }
  ],
  "sql": [
@@ -339,6 +391,8 @@
   "DELETE FROM `npc_trainer_template` WHERE `entry` = 26 AND `spell` IN (60033, 60034);",
   "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60033, 0, 0, 0, 24, 0, 5875),\n  (26, 60034, 0, 0, 0, 44, 0, 5875);",
   "DELETE FROM `npc_trainer_template` WHERE `entry` = 26 AND `spell` = 60039;",
-  "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60039, 0, 0, 0, 18, 0, 5875);"
+  "INSERT INTO `npc_trainer_template` (`entry`, `spell`, `spellcost`, `reqskill`, `reqskillvalue`, `reqlevel`, `build_min`, `build_max`) VALUES\n  (26, 60039, 0, 0, 0, 18, 0, 5875);",
+  "-- Sap: the script (Quick Getaway) keeps the one-target rule, so the core's single-target flag (0x100) is cleared.",
+  "UPDATE `spell_template` SET `customFlags` = `customFlags` & ~256, `script_name` = 'spell_rogue_sap' WHERE `entry` IN (6770, 2070, 11297);"
  ]
 }
