@@ -1,7 +1,7 @@
 ---
 status: active
 pr: https://github.com/WiJot07/mango-4ever/pull/8
-merged: {YYYY-MM-DD}
+merged: 2026-12-09
 ---
 # Quick Getaway and Weapon Expertise (C++ patches)
 
