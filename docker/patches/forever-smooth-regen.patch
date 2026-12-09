@@ -1,0 +1,162 @@
+diff --git a/src/game/Objects/Player.cpp b/src/game/Objects/Player.cpp
+index 46fbb28..0e529be 100644
+--- a/src/game/Objects/Player.cpp
++++ b/src/game/Objects/Player.cpp
+@@ -141,6 +141,8 @@ Player::Player(WorldSession* session) : Unit(),
+     m_modManaRegen = 0;
+     m_modManaRegenInterrupt = 0;
+     m_carryHealthRegen = 0;
++    for (float& carry : m_carryPowerRegen)
++        carry = 0.0f;
+     m_regenTimer = 0;
+     m_weaponChangeTimer = 0;
+ 
+@@ -1245,6 +1247,9 @@ void Player::Update(uint32 update_diff, uint32 p_time)
+     else
+     {
+         m_regenTimer = 0;
++        m_carryHealthRegen = 0.0f;
++        for (float& carry : m_carryPowerRegen)
++            carry = 0.0f;
+     }
+ 
+     if (m_deathState == JUST_DIED)
+@@ -2275,23 +2280,33 @@ void Player::RegenerateAll()
+     if (m_regenTimer > 0)
+         return;
+ 
++    // Smooth regeneration: regenerate every REGEN_TIME_PLAYER_SMOOTH ms instead of every 2 s.
++    // The amounts below are per 2 s tick, so scale them by the time that really passed since the last step.
++    int32 elapsed = int32(REGEN_TIME_PLAYER_SMOOTH) - m_regenTimer;
++    if (elapsed > int32(REGEN_TIME_PLAYER_FULL))
++        elapsed = int32(REGEN_TIME_PLAYER_FULL);
++    float const tickFraction = float(elapsed) / float(REGEN_TIME_PLAYER_FULL);
++
+     // Not in combat or they have regeneration
+     if (!IsInCombat() || HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT) ||
+             HasAuraType(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) || IsPolymorphed())
+     {
+-        RegenerateHealth();
++        RegenerateHealth(tickFraction);
+         if (!IsInCombat() && !HasAuraType(SPELL_AURA_INTERRUPT_REGEN))
+-            Regenerate(POWER_RAGE);
++            Regenerate(POWER_RAGE, tickFraction);
+     }
+ 
+-    Regenerate(POWER_ENERGY);
+-    Regenerate(POWER_MANA);
++    Regenerate(POWER_ENERGY, tickFraction);
++    Regenerate(POWER_MANA, tickFraction);
+ 
+-    m_regenTimer += REGEN_TIME_PLAYER_FULL;
++    m_regenTimer = REGEN_TIME_PLAYER_SMOOTH;
+ }
+ 
+-void Player::Regenerate(Powers power)
++void Player::Regenerate(Powers power, float tickFraction)
+ {
++    if (uint32(power) >= MAX_POWERS)
++        return;
++
+     uint32 curValue = GetPower(power);
+     uint32 maxValue = GetMaxPower(power);
+ 
+@@ -2340,28 +2355,46 @@ void Player::Regenerate(Powers power)
+                 addValue *= (itr->GetModifier()->m_amount + 100) / 100.0f;
+     }
+ 
++    // Scale the 2 s amount to this step and carry the fraction to the next step
++    float& carry = m_carryPowerRegen[power];
++    addValue = addValue * tickFraction + carry;
++    if (addValue < 0.0f)
++        addValue = 0.0f;
++    uint32 const wholeValue = uint32(addValue);
++    carry = addValue - float(wholeValue);
++
+     if (power != POWER_RAGE)
+     {
+-        curValue += uint32(addValue);
+-        if (curValue > maxValue)
++        curValue += wholeValue;
++        if (curValue >= maxValue)
++        {
+             curValue = maxValue;
++            carry = 0.0f;
++        }
+     }
+     else
+     {
+-        if (curValue <= uint32(addValue))
++        if (curValue <= wholeValue)
++        {
+             curValue = 0;
++            carry = 0.0f;
++        }
+         else
+-            curValue -= uint32(addValue);
++            curValue -= wholeValue;
+     }
+     SetPower(power, curValue);
+ }
+ 
+-void Player::RegenerateHealth()
++void Player::RegenerateHealth(float tickFraction)
+ {
+     uint32 curValue = GetHealth();
+     uint32 maxValue = GetMaxHealth();
+ 
+-    if (curValue >= maxValue) return;
++    if (curValue >= maxValue)
++    {
++        m_carryHealthRegen = 0.0f;
++        return;
++    }
+ 
+     float HealthIncreaseRate = sWorld.getConfig(CONFIG_FLOAT_RATE_HEALTH);
+ 
+@@ -2399,6 +2432,9 @@ void Player::RegenerateHealth()
+     // This function is called every 2 seconds.
+     addValue += HealthIncreaseRate * 2.0f * (GetTotalAuraModifier(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) / 5.0f);
+ 
++    // Scale the 2 s amount to this step
++    addValue *= tickFraction;
++
+     // Health fractions get carried to the next tick
+     addValue += m_carryHealthRegen;
+     m_carryHealthRegen = addValue - int32(addValue);
+diff --git a/src/game/Objects/Player.h b/src/game/Objects/Player.h
+index 9ed7a8e..37b719e 100644
+--- a/src/game/Objects/Player.h
++++ b/src/game/Objects/Player.h
+@@ -1434,6 +1434,7 @@ class Player final: public Unit
+         float m_modManaRegen;
+         float m_modManaRegenInterrupt;
+         float m_carryHealthRegen;
++        float m_carryPowerRegen[MAX_POWERS];
+         ObjectGuid m_comboTargetGuid;
+         int8 m_comboPoints;
+         uint32 m_weaponChangeTimer;
+@@ -1444,8 +1445,8 @@ class Player final: public Unit
+         float m_personalXpRate;
+ 
+         void RegenerateAll();
+-        void Regenerate(Powers power);
+-        void RegenerateHealth();
++        void Regenerate(Powers power, float tickFraction);
++        void RegenerateHealth(float tickFraction);
+ 
+         static float GetHealthBonusFromStamina(float stamina);
+         static float GetManaBonusFromIntellect(float intellect);
+diff --git a/src/game/Objects/UnitDefines.h b/src/game/Objects/UnitDefines.h
+index f234b40..78fae77 100644
+--- a/src/game/Objects/UnitDefines.h
++++ b/src/game/Objects/UnitDefines.h
+@@ -63,6 +63,8 @@ enum MovementChangeType
+ 
+ // For this time difference is computed regen value
+ #define REGEN_TIME_PLAYER_FULL     2000
++// Players regenerate in small steps this often (ms), scaled so the per-second totals match the 2 s tick
++#define REGEN_TIME_PLAYER_SMOOTH   100
+ #define REGEN_TIME_CREATURE_FULL   5000
+ 
+ #define UNIT_PVP_COMBAT_TIMER 5500

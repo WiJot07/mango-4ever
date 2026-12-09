@@ -1,7 +1,7 @@
 ---
 status: active
 pr: https://github.com/WiJot07/mango-4ever/pull/9
-merged: {YYYY-MM-DD}
+merged: 2026-12-09
 ---
 # Sap no longer breaks Stealth
 
