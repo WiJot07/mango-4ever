@@ -1,6 +1,6 @@
 ---
 status: active
-pr: https://github.com/WiJot07/mango-4ever/pull/{N}
+pr: https://github.com/WiJot07/mango-4ever/pull/8
 merged: {YYYY-MM-DD}
 ---
 # Quick Getaway and Weapon Expertise (C++ patches)
