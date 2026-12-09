@@ -108,7 +108,7 @@
     {"name": "Flawless Execution", "tree": "Combat", "row": 4, "col": 2, "talent_id": 2005, "status": "full",
      "ranks": [
        {"new": 60011, "clone": 13732, "set": {"effectBasePoints1": -16, "effectItemType1": 131072, "spellIconId": 1508}}]},
-    {"name": "Weapon Expertise", "tree": "Combat", "row": 4, "col": 3, "talent_id": 1703, "status": "placeholder",
+    {"name": "Weapon Expertise", "tree": "Combat", "row": 4, "col": 3, "talent_id": 1703, "status": "full",
      "req": ["Precision", 3], "icon": 239, "ranks": [{"new": 60012}, {"new": 60013}]},
     {"name": "Aggression", "tree": "Combat", "row": 4, "col": 4, "talent_id": 1122, "status": "full",
      "ranks": [
@@ -173,7 +173,7 @@
     {"name": "Ghostly Strike", "tree": "Subtlety", "row": 4, "col": 2, "talent_id": 303, "status": "part",
      "missing": "the Dagger bonus and the Stealth-free Ambush or Garrote",
      "ranks": [{"spell": 14278}]},
-    {"name": "Quick Getaway", "tree": "Subtlety", "row": 4, "col": 4, "talent_id": 2008, "status": "placeholder",
+    {"name": "Quick Getaway", "tree": "Subtlety", "row": 4, "col": 4, "talent_id": 2008, "status": "full",
      "req": ["Dirty Tricks", 2], "icon": 1478, "ranks": [{"new": 60021}, {"new": 60022}]},
     {"name": "Heightened Senses", "tree": "Subtlety", "row": 5, "col": 1, "talent_id": 1701, "status": "full",
      "ranks": [
