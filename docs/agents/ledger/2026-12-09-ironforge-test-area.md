@@ -1,6 +1,6 @@
 ---
 status: active
-pr: pending
+pr: https://github.com/WiJot07/mango-4ever/pull/10
 merged: {YYYY-MM-DD}
 ---
 # Ironforge test area (training dummy and gear vendors)
