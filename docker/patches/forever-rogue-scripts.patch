@@ -374,7 +374,7 @@ index 0000000..996d5c0
 +
 +        float damage = (m_stored < m_cap ? m_stored : m_cap) * GetCoupDeGraceFactor(pCaster);
 +        int32 const bp = int32(damage);
-+        pCaster->CastCustomSpell(pTarget, SPELL_ROGUE_DEATH_MARK_BURST, &bp, nullptr, nullptr, true);
++        pCaster->CastCustomSpell(pTarget, SPELL_ROGUE_DEATH_MARK_BURST, bp, {}, {}, true);
 +    }
 +
 +    float m_percent = 0.0f;

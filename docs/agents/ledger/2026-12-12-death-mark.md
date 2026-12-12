@@ -35,3 +35,10 @@ cooldown and "Curse" from the [Wowhead Forever dev notes](https://www.wowhead.co
 ## Upstream merge risk
 
 low: one more script in the Forever scripts file; spell rows only.
+
+## Notes from the build
+
+- `CastCustomSpell` takes `optional<int32>` values (`bp, {}, {}`), not pointers; fixed in the patch.
+- Spell 60028 was installed with `procFlags` 65536 (`PROC_FLAG_DEAL_HARMFUL_SPELL`). `PROC_FLAG_TAKEN_ANY_DAMAGE` is
+  0x00100000; the value is never read because `OnCheckProc` decides first. Change it to 1048576 with the next edit of the row.
+- `OnProc` runs once per aura effect, so the effect 1 filter in the script is needed.
