@@ -78,8 +78,7 @@
        "effectImplicitTargetB3": 0, "effectApplyAuraName3": 0, "effectMiscValue3": 0, "effectTriggerSpell3": 60042,
        "effectPointsPerComboPoint3": 0.0}}]},
 
-    {"name": "Coup de Grace", "tree": "Combat", "row": 1, "col": 1, "talent_id": 276, "status": "part",
-     "missing": "the Death Mark bonus (Death Mark is not in the game yet)",
+    {"name": "Coup de Grace", "tree": "Combat", "row": 1, "col": 1, "talent_id": 276, "status": "full",
      "ranks": [
        {"spell": 14162, "set": {"name": "Coup de Grace", "effectBasePoints1": 6}},
        {"spell": 14163, "set": {"name": "Coup de Grace", "effectBasePoints1": 12}},
@@ -199,7 +198,20 @@
      "req": ["Serrated Blades", 3], "ranks": [{"spell": 16511}]},
     {"name": "Boot Knife", "tree": "Subtlety", "row": 6, "col": 3, "talent_id": 2009, "status": "full",
      "icon": 1554, "ranks": [{"new": 60023, "clone": 14186, "set": {"effectTriggerSpell1": 60035, "procFlags": 16, "procChance": 20, "spellIconId": 1554}}, {"new": 60024, "clone": 14186, "set": {"effectTriggerSpell1": 60035, "procFlags": 16, "procChance": 40, "spellIconId": 1554}}, {"new": 60025, "clone": 14186, "set": {"effectTriggerSpell1": 60035, "procFlags": 16, "procChance": 60, "spellIconId": 1554}}, {"new": 60026, "clone": 14186, "set": {"effectTriggerSpell1": 60035, "procFlags": 16, "procChance": 80, "spellIconId": 1554}}, {"new": 60027, "clone": 14186, "set": {"effectTriggerSpell1": 60035, "procFlags": 16, "procChance": 100, "spellIconId": 1554}}]},
-    {"name": "Death Mark", "tree": "Subtlety", "row": 7, "col": 2, "talent_id": 2010, "status": "placeholder",
-     "req": ["Preparation", 1], "icon": 1762, "ranks": [{"new": 60028}]}
+    {"name": "Death Mark", "tree": "Subtlety", "row": 7, "col": 2, "talent_id": 2010, "status": "part",
+     "missing": "the Attack Power and Critical Strike chance scaling of its damage cap",
+     "req": ["Preparation", 1], "icon": 1762,
+     "ranks": [{"new": 60028, "clone": 2098, "set": {
+       "spellIconId": 1762, "script_name": "spell_rogue_death_mark", "manaCost": 25, "rangeIndex": 3,
+       "recoveryTime": 10000, "durationIndex": 32, "dispel": 2, "dmgClass": 1, "preventionType": 1,
+       "attributesEx3": 0, "spellFamilyFlags": 34359738368, "procFlags": 65536, "procChance": 101, "procCharges": 0,
+       "effect1": 6, "effectApplyAuraName1": 4, "effectBasePoints1": -1, "effectDieSides1": 1, "effectBaseDice1": 1,
+       "effectPointsPerComboPoint1": 12.0, "effectImplicitTargetA1": 6, "effectImplicitTargetB1": 0,
+       "effectMiscValue1": 0, "effectTriggerSpell1": 0,
+       "effect2": 6, "effectApplyAuraName2": 4, "effectBasePoints2": 62, "effectDieSides2": 1, "effectBaseDice2": 1,
+       "effectPointsPerComboPoint2": 102.0, "effectImplicitTargetA2": 6, "effectImplicitTargetB2": 0,
+       "effectMiscValue2": 0, "effectTriggerSpell2": 0,
+       "effect3": 0, "effectBasePoints3": 0, "effectPointsPerComboPoint3": 0.0, "effectImplicitTargetA3": 0,
+       "effectImplicitTargetB3": 0, "effectTriggerSpell3": 0}}]}
   ]
 }

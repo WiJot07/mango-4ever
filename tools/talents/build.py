@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # Spell.dbc (1.12.1, 173 fields) index of each spell_template column the
 # specs may change. Float columns are listed in FLOAT_FIELDS.
 SPELL_FIELDS = {
-    "school": 1, "category": 2, "attributes": 6, "attributesEx": 7,
+    "school": 1, "category": 2, "dispel": 4, "attributes": 6, "attributesEx": 7,
     "attributesEx2": 8, "attributesEx3": 9, "attributesEx4": 10,
     "stances": 11, "castingTimeIndex": 18, "recoveryTime": 19,
     "categoryRecoveryTime": 20, "procFlags": 24, "procChance": 25,
