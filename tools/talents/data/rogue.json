@@ -203,7 +203,7 @@
      "req": ["Preparation", 1], "icon": 1762,
      "ranks": [{"new": 60028, "clone": 2098, "set": {
        "spellIconId": 1762, "script_name": "spell_rogue_death_mark", "manaCost": 25, "rangeIndex": 3,
-       "recoveryTime": 10000, "durationIndex": 32, "dispel": 2, "dmgClass": 1, "preventionType": 1,
+       "recoveryTime": 10000, "durationIndex": 32, "dispel": 2, "dmgClass": 2, "preventionType": 2,
        "attributesEx3": 0, "spellFamilyFlags": 34359738368, "procFlags": 65536, "procChance": 101, "procCharges": 0,
        "effect1": 6, "effectApplyAuraName1": 4, "effectBasePoints1": -1, "effectDieSides1": 1, "effectBaseDice1": 1,
        "effectPointsPerComboPoint1": 12.0, "effectImplicitTargetA1": 6, "effectImplicitTargetB1": 0,
