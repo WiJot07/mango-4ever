@@ -37,12 +37,12 @@ ForeverTalentsBonuses = {
         { label = "Poised energy cost reduction", unit = "", sign = 1, off = false, values = { 5, 10 } },
     },
     ["Coup de Grace"] = {
-        status = "part",
+        status = "full",
         { label = "Eviscerate damage", unit = "%", sign = 1, off = false, values = { 7, 13, 20 } },
-        { label = "Death Mark damage and storage", unit = "%", sign = 1, off = true, values = { 7, 13, 20 } },
+        { label = "Death Mark damage and storage", unit = "%", sign = 1, off = false, values = { 7, 13, 20 } },
     },
     ["Death Mark"] = {
-        status = "placeholder",
+        status = "part",
         ability = true,
     },
     ["Deflection"] = {
@@ -186,7 +186,7 @@ ForeverTalentsBonuses = {
     ["Puncturing Wounds"] = {
         status = "part",
         { label = "Backstab crit chance", unit = "%", sign = 1, off = false, values = { 10, 20, 30 } },
-        { label = "Mutilate crit chance", unit = "%", sign = 1, off = true, values = { 5, 10, 15 } },
+        { label = "Mutilate crit chance", unit = "%", sign = 1, off = false, values = { 5, 10, 15 } },
         { label = "Backstab extra combo point chance", unit = "%", sign = 1, off = true, values = { 15, 30, 45 } },
     },
     ["Quick Getaway"] = {
