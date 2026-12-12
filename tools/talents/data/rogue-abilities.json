@@ -448,7 +448,8 @@
     "effect3": 0,
     "effectBasePoints3": 0,
     "effectImplicitTargetA3": 0,
-    "effectTriggerSpell3": 0
+    "effectTriggerSpell3": 0,
+    "effectRealPointsPerLevel1": 0.0
    }
   }
  ],
