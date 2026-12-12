@@ -42,3 +42,11 @@ low: one more script in the Forever scripts file; spell rows only.
 - Spell 60028 was installed with `procFlags` 65536 (`PROC_FLAG_DEAL_HARMFUL_SPELL`). `PROC_FLAG_TAKEN_ANY_DAMAGE` is
   0x00100000; the value is never read because `OnCheckProc` decides first. Change it to 1048576 with the next edit of the row.
 - `OnProc` runs once per aura effect, so the effect 1 filter in the script is needed.
+
+## Test results (2026-12-12, combat log)
+
+- Three marks burst for 473, 269 and 473 (the 4 and 2 point caps plus about 2); one mark was resisted. All were capped,
+  so the storage rate, poison and Garrote/Rupture storage and Coup de Grace are still unverified.
+- The burst spell 60043 kept Shadow Bolt's per-level bonus (+1.6); fixed by `effectRealPointsPerLevel1 = 0`
+  (and `effectRealPointsPerLevel` is now a float column in `build.py`).
+- Death Mark itself is a magic spell and can be resisted; left as is (a Curse in Forever).

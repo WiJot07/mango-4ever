@@ -65,7 +65,8 @@ for _i in range(3):
         f"effectTriggerSpell{_n}": 109 + _i,
         f"effectPointsPerComboPoint{_n}": 112 + _i,
     })
-FLOAT_FIELDS = {f"effectPointsPerComboPoint{n}" for n in (1, 2, 3)}
+FLOAT_FIELDS = {f"effectPointsPerComboPoint{n}" for n in (1, 2, 3)} | {
+    f"effectRealPointsPerLevel{n}" for n in (1, 2, 3)}
 SPELL_NAME, SPELL_RANK, SPELL_DESC = 120, 129, 138
 
 TALENT_FIELDS = 21
