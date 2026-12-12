@@ -49,4 +49,5 @@ low: one more script in the Forever scripts file; spell rows only.
   so the storage rate, poison and Garrote/Rupture storage and Coup de Grace are still unverified.
 - The burst spell 60043 kept Shadow Bolt's per-level bonus (+1.6); fixed by `effectRealPointsPerLevel1 = 0`
   (and `effectRealPointsPerLevel` is now a float column in `build.py`).
-- Death Mark itself is a magic spell and can be resisted; left as is (a Curse in Forever).
+- Death Mark was resisted 2 times in 7 casts as a magic spell. Will chose the melee hit table (2026-12-12): `dmgClass` 2 and `preventionType` 2 on 60028 (client MPQ and SQL). It can now be dodged or parried instead; check in game.
+- Second test (18:41): storage rate and Garrote doubling fit; poison storage still untested.
