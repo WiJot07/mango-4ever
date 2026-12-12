@@ -421,6 +421,35 @@
     "effectTriggerSpell3": 0,
     "effectPointsPerComboPoint3": 0.0
    }
+  },
+  {
+   "new": 60043,
+   "clone": 686,
+   "name": "Death Mark",
+   "rank": "Burst",
+   "description": "The damage Death Mark stored, dealt when the mark ends.",
+   "set": {
+    "manaCost": 0,
+    "castingTimeIndex": 1,
+    "spellFamilyName": 0,
+    "spellFamilyFlags": 0,
+    "attributesEx2": 536870912,
+    "attributesEx3": 196608,
+    "attributesEx4": 1,
+    "customFlags": 16,
+    "effectBasePoints1": 0,
+    "effectDieSides1": 1,
+    "effectBaseDice1": 1,
+    "effectPointsPerComboPoint1": 0.0,
+    "effect2": 0,
+    "effectBasePoints2": 0,
+    "effectImplicitTargetA2": 0,
+    "effectTriggerSpell2": 0,
+    "effect3": 0,
+    "effectBasePoints3": 0,
+    "effectImplicitTargetA3": 0,
+    "effectTriggerSpell3": 0
+   }
   }
  ],
  "sql": [

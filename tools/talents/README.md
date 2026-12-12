@@ -57,7 +57,7 @@ It writes:
 
 `part` talents list what is missing in `missing`, and their tooltips say so
 in game. `placeholder` talents show in the tree but do nothing yet: they need
-new server code (only Death Mark is left; see the ledger and the handoff issue).
+new server code (none are left; Death Mark works without its Attack Power and crit scaling).
 
 ## New abilities
 

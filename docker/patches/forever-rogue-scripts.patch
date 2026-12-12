@@ -35,7 +35,7 @@ new file mode 100644
 index 0000000..996d5c0
 --- /dev/null
 +++ b/src/scripts/spells/spell_rogue_forever.cpp
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,385 @@
 +/*
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License as published by
@@ -67,6 +67,15 @@ index 0000000..996d5c0
 +    SPELL_ROGUE_SAP_RANK_1 = 6770,
 +    SPELL_ROGUE_SAP_RANK_2 = 2070,
 +    SPELL_ROGUE_SAP_RANK_3 = 11297,
++};
++
++enum RogueDeathMarkData
++{
++    SPELL_ROGUE_DEATH_MARK_BURST = 60043,
++    SPELL_ROGUE_COUP_DE_GRACE_RANK_1 = 14162,
++    SPELL_ROGUE_COUP_DE_GRACE_RANK_2 = 14163,
++    SPELL_ROGUE_COUP_DE_GRACE_RANK_3 = 14164,
++    DEATH_MARK_DOUBLE_FAMILY_MASK = 0x100 | 0x100000, // Garrote and Rupture
 +};
 +
 +enum RogueMutilateData
@@ -295,6 +304,89 @@ index 0000000..996d5c0
 +    return new RogueMutilateScript(true);
 +}
 +
++// 60028 - Death Mark: marks the target for 6 s. While marked, a share of every hit (and tick) the caster deals to the
++// target is stored; Garrote and Rupture damage is stored at twice the rate. When the mark expires, the stored damage
++// (up to a cap) is dealt as shadow damage by spell 60043. A dispel, cancel or death of the target ends it without damage.
++// Effect 1 of 60028 is the stored share in percent (12 per Combo Point), effect 2 is the cap (165 + 102 per extra point).
++// Coup de Grace raises both the storage rate and the damage dealt. The Attack Power and crit scaling of the cap is not
++// modelled: no source gives the formula.
++namespace
++{
++    float GetCoupDeGraceFactor(Unit const* pCaster)
++    {
++        Player const* pPlayer = pCaster ? pCaster->ToPlayer() : nullptr;
++        if (!pPlayer)
++            return 1.0f;
++        if (pPlayer->HasSpell(SPELL_ROGUE_COUP_DE_GRACE_RANK_3))
++            return 1.20f;
++        if (pPlayer->HasSpell(SPELL_ROGUE_COUP_DE_GRACE_RANK_2))
++            return 1.13f;
++        if (pPlayer->HasSpell(SPELL_ROGUE_COUP_DE_GRACE_RANK_1))
++            return 1.07f;
++        return 1.0f;
++    }
++}
++
++struct RogueDeathMarkScript : public AuraScript
++{
++    // Only damage the marking Rogue deals to the marked target counts.
++    optional<SpellProcEventTriggerCheck> OnCheckProc(Unit const* /*pOwner*/, Unit* pVictim, SpellAuraHolder* holder, SpellEntry const* procSpell, uint32 procFlag, uint32 /*procExtra*/, WeaponAttackType /*attType*/, bool isVictim) final
++    {
++        if (isVictim && pVictim && pVictim->GetObjectGuid() == holder->GetCasterGuid() &&
++            (procFlag & PROC_FLAG_TAKEN_ANY_DAMAGE) &&
++            (!procSpell || procSpell->Id != SPELL_ROGUE_DEATH_MARK_BURST))
++            return SPELL_PROC_TRIGGER_OK;
++        return SPELL_PROC_TRIGGER_FAILED;
++    }
++
++    // Called once per aura effect; only effect 1 stores, so a hit is not counted twice.
++    optional<SpellAuraProcResult> OnProc(Unit* /*pOwner*/, Unit* /*pVictim*/, uint32 amount, int32 /*originalAmount*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/) final
++    {
++        if (triggeredByAura && triggeredByAura->GetEffIndex() == EFFECT_INDEX_0 && amount)
++        {
++            float share = amount * (m_percent / 100.0f) * GetCoupDeGraceFactor(triggeredByAura->GetCaster());
++            if (procSpell && procSpell->SpellFamilyName == SPELLFAMILY_ROGUE &&
++                (procSpell->SpellFamilyFlags & DEATH_MARK_DOUBLE_FAMILY_MASK))
++                share *= 2.0f;
++            m_stored += share;
++        }
++        return SPELL_AURA_PROC_OK;
++    }
++
++    void OnAfterApply(Aura* aura, bool apply) final
++    {
++        if (apply)
++        {
++            if (aura->GetEffIndex() == EFFECT_INDEX_0)
++                m_percent = float(aura->GetModifier()->m_amount);
++            else if (aura->GetEffIndex() == EFFECT_INDEX_1)
++                m_cap = float(aura->GetModifier()->m_amount);
++            return;
++        }
++
++        if (aura->GetEffIndex() != EFFECT_INDEX_0 || aura->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
++            return;
++
++        Unit* pCaster = aura->GetCaster();
++        Unit* pTarget = aura->GetTarget();
++        if (!pCaster || !pTarget || !pTarget->IsAlive() || m_stored < 1.0f)
++            return;
++
++        float damage = (m_stored < m_cap ? m_stored : m_cap) * GetCoupDeGraceFactor(pCaster);
++        int32 const bp = int32(damage);
++        pCaster->CastCustomSpell(pTarget, SPELL_ROGUE_DEATH_MARK_BURST, &bp, nullptr, nullptr, true);
++    }
++
++    float m_percent = 0.0f;
++    float m_cap = 0.0f;
++    float m_stored = 0.0f;
++};
++
++AuraScript* GetScript_RogueDeathMark(SpellEntry const*)
++{
++    return new RogueDeathMarkScript();
++}
++
 +void AddSC_rogue_forever_spell_scripts()
 +{
 +    Script* newscript;
@@ -322,5 +414,10 @@ index 0000000..996d5c0
 +    newscript = new Script;
 +    newscript->Name = "spell_rogue_mutilate_oh";
 +    newscript->GetSpellScript = &GetScript_RogueMutilateOffHand;
++    newscript->RegisterSelf();
++
++    newscript = new Script;
++    newscript->Name = "spell_rogue_death_mark";
++    newscript->GetAuraScript = &GetScript_RogueDeathMark;
 +    newscript->RegisterSelf();
 +}
